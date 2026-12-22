@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Feliz Navidad! — Naty, Milo y Maya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0f2419;
+      --bg-mid: #163626;
+      --cream: #fdf8ee;
+      --cream-warm: #f6ebd5;
+      --gold: #d4a64a;
+      --gold-light: #f0d285;
+      --berry: #9b2c2c;
+      --ink: #2a241d;
+      --ink-soft: #5c5142;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Quicksand', sans-serif;
+      background: radial-gradient(circle at top, #1f4a34 0%, var(--bg-dark) 70%);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* Snow canvas */
+    #snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Top controls */
+    .topbar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .pill-btn {
+      pointer-events: auto;
+      background: rgba(15, 36, 25, 0.78);
+      border: 1px solid rgba(212, 166, 74, 0.55);
+      color: var(--cream);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(212, 166, 74, 0.2);
+      border-color: var(--gold-light);
+      transform: translateY(-1px);
+    }
+
+    .stage {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 18px 40px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Envelope cover */
+    .envelope-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 22px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .envelope-wrap.hidden {
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(360px, 88vw);
+      height: 230px;
+      background: linear-gradient(145deg, #f9f1e2, #ead8b8);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(212, 166, 74, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.35s ease;
+    }
+
+    .envelope:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(148deg, rgba(212, 166, 74, 0.22) 0%, transparent 48%),
+        linear-gradient(212deg, rgba(155, 44, 44, 0.08) 0%, transparent 48%);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      background-color: #f3e6cc;
+      border-bottom: 1px solid rgba(212, 166, 74, 0.4);
+    }
+
+    .wax-seal {
+      position: relative;
+      z-index: 2;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #c94646, #841e1e 70%, #5c1111);
+      border: 3px solid var(--gold-light);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), inset 0 2px 6px rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
+      font-family: 'Great Vibes', cursive;
+      font-size: 2rem;
+      animation: pulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .open-hint {
+      font-size: 1rem;
+      color: var(--gold-light);
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    /* Card */
+    .card {
+      width: min(860px, 95vw);
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      border: 2px solid rgba(212, 166, 74, 0.65);
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      opacity: 0;
+      transform: translateY(24px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .card.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .photo-side {
+      position: relative;
+      background: linear-gradient(160deg, #1b3d2b, #0f2419);
+      min-height: 440px;
+      overflow: hidden;
+    }
+
+    .photo-side img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .content-side {
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      background:
+        radial-gradient(circle at top right, rgba(212, 166, 74, 0.14), transparent 50%),
+        var(--cream);
+    }
+
+    /* Animated Christmas tree */
+    .tree-svg {
+      width: 78px;
+      height: 92px;
+      overflow: visible;
+    }
+
+    .twinkle {
+      animation: twinkle 1.6s infinite ease-in-out alternate;
+    }
+    .twinkle.d2 { animation-delay: 0.4s; }
+    .twinkle.d3 { animation-delay: 0.8s; }
+    .twinkle.d4 { animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .star-glow {
+      transform-origin: 40px 10px;
+      animation: starPulse 2s infinite ease-in-out alternate;
+    }
+
+    @keyframes starPulse {
+      0% { filter: drop-shadow(0 0 2px #f5d376); transform: scale(0.95); }
+      100% { filter: drop-shadow(0 0 10px #ffd85d); transform: scale(1.08); }
+    }
+
+    h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.6rem, 5vw, 3.6rem);
+      color: var(--berry);
+      line-height: 1.05;
+      font-weight: 400;
+    }
+
+    .subtitle {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .message {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      max-width: 340px;
+    }
+
+    .signature {
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(212, 166, 74, 0.45);
+      width: 100%;
+    }
+
+    .sig-with {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-soft);
+    }
+
+    .sig-names {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--bg-mid);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 720px) {
+      .card { grid-template-columns: 1fr; }
+      .photo-side { min-height: 320px; }
+      .content-side { padding: 28px 22px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <div class="topbar">
+    <button class="pill-btn" id="musicBtn" type="button">
+      <span id="musicIcon">🔇</span>
+      <span id="musicLabel">Música</span>
+    </button>
+    <button class="pill-btn" id="langBtn" type="button">
+      🌐 <span id="langLabel">English</span>
+    </button>
+  </div>
+
+  <main class="stage">
+    <div class="envelope-wrap" id="envelopeWrap">
+      <div class="envelope" id="openBtn" role="button" tabindex="0" aria-label="Abrir tarjeta">
+        <div class="wax-seal">N</div>
+      </div>
+      <p class="open-hint" id="openHint">Toca el sello dorado para abrir nuestra tarjeta</p>
+    </div>
+
+    <article class="card" id="card">
+      <div class="photo-side">
+        <img
+          src="https://lh3.googleusercontent.com/d/19SzhxwGMSXLilU3oKS-DD7tcN-fRDbgk"
+          alt="Naty, Milo y Maya"
+          referrerpolicy="no-referrer"
+          onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://drive.google.com/thumbnail?id=19SzhxwGMSXLilU3oKS-DD7tcN-fRDbgk&sz=w1200';}else if(this.dataset.f==1){this.dataset.f=2;this.src='https://drive.google.com/uc?export=view&id=19SzhxwGMSXLilU3oKS-DD7tcN-fRDbgk';}"
+        />
+      </div>
+
+      <div class="content-side">
+        <!-- Small animated Christmas tree -->
+        <svg class="tree-svg" viewBox="0 0 80 96" aria-hidden="true">
+          <rect x="34" y="76" width="12" height="14" rx="2" fill="#6b4423"/>
+          <polygon points="40,18 14,50 66,50" fill="#1e5631"/>
+          <polygon points="40,34 10,66 70,66" fill="#184728"/>
+          <polygon points="40,48 6,78 74,78" fill="#12381f"/>
+          <g class="star-glow">
+            <polygon points="40,2 43,9 50,9.5 44.5,14 46,21 40,17 34,21 35.5,14 30,9.5 37,9" fill="#f5d376"/>
+          </g>
+          <circle class="twinkle" cx="30" cy="40" r="3" fill="#e5534b"/>
+          <circle class="twinkle d2" cx="49" cy="43" r="3" fill="#f5d376"/>
+          <circle class="twinkle d3" cx="25" cy="59" r="3.2" fill="#f5d376"/>
+          <circle class="twinkle d4" cx="52" cy="58" r="3" fill="#e5534b"/>
+          <circle class="twinkle d2" cx="39" cy="61" r="2.8" fill="#7bdff2"/>
+          <circle class="twinkle d3" cx="22" cy="73" r="3" fill="#e5534b"/>
+          <circle class="twinkle" cx="44" cy="72" r="3.2" fill="#f5d376"/>
+          <circle class="twinkle d4" cx="58" cy="73" r="3" fill="#7bdff2"/>
+        </svg>
+
+        <h1 id="title">¡Feliz Navidad!</h1>
+        <p class="subtitle" id="subtitle">Y un próspero Año Nuevo lleno de luz</p>
+        <p class="message" id="message">
+          Que esta Navidad llene tu hogar de alegría, paz y abrazos sinceros.
+          Gracias por compartir este año con nosotros y hacer cada momento más especial.
+        </p>
+
+        <div class="signature">
+          <div class="sig-with" id="sigWith">Con todo nuestro cariño,</div>
+          <div class="sig-names" id="sigNames">Naty, Milo y Maya</div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    // Bilingual text
+    const copy = {
+      es: {
+        langLabel: "English",
+        music: "Música",
+        musicOn: "Sonando",
+        openHint: "Toca el sello dorado para abrir nuestra tarjeta",
+        title: "¡Feliz Navidad!",
+        subtitle: "Y un próspero Año Nuevo lleno de luz",
+        message: "Que esta Navidad llene tu hogar de alegría, paz y abrazos sinceros. Gracias por compartir este año con nosotros y hacer cada momento más especial.",
+        sigWith: "Con todo nuestro cariño,",
+        sigNames: "Naty, Milo y Maya"
+      },
+      en: {
+        langLabel: "Español",
+        music: "Music",
+        musicOn: "Playing",
+        openHint: "Tap the golden seal to open our card",
+        title: "Merry Christmas!",
+        subtitle: "And a joyful New Year filled with light",
+        message: "May this Christmas fill your home with joy, peace, and warm hugs. Thank you for sharing this year with us and making every moment brighter.",
+        sigWith: "With all our love,",
+        sigNames: "Naty, Milo & Maya"
+      }
+    };
+
+    let lang = "es";
+    let musicPlaying = false;
+    let audioCtx = null;
+    let melodyTimer = null;
+
+    const el = (id) => document.getElementById(id);
+
+    function renderText() {
+      const t = copy[lang];
+      document.documentElement.lang = lang;
+      el("langLabel").textContent = t.langLabel;
+      el("musicLabel").textContent = musicPlaying ? t.musicOn : t.music;
+      el("openHint").textContent = t.openHint;
+      el("title").textContent = t.title;
+      el("subtitle").textContent = t.subtitle;
+      el("message").textContent = t.message;
+      el("sigWith").textContent = t.sigWith;
+      el("sigNames").textContent = t.sigNames;
+    }
+
+    el("langBtn").addEventListener("click", () => {
+      lang = lang === "es" ? "en" : "es";
+      renderText();
+    });
+
+    // Simple music-box Christmas melody (We Wish You a Merry Christmas)
+    const notes = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00,
+      A4: 440.00, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25,
+      F5: 698.46, G5: 783.99, R: 0
+    };
+    const melody = [
+      ["D4", 1], ["G4", 1], ["G4", 0.5], ["A4", 0.5], ["G4", 0.5], ["F5", 0.5],
+      ["E4", 1], ["E4", 1], ["E4", 1],
+      ["A4", 1], ["A4", 0.5], ["B4", 0.5], ["A4", 0.5], ["G4", 0.5],
+      ["F4", 1], ["D4", 1], ["D4", 1],
+      ["B4", 1], ["B4", 0.5], ["C5", 0.5], ["B4", 0.5], ["A4", 0.5],
+      ["G4", 1], ["E4", 1], ["D4", 0.5], ["D4", 0.5],
+      ["E4", 1], ["A4", 1], ["F4", 1], ["G4", 2], ["R", 1]
+    ];
+
+    function playNote(freq, dur) {
+      if (!audioCtx || !freq) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.92);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    function startMusic() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      musicPlaying = true;
+      el("musicIcon").textContent = "🎶";
+      renderText();
+
+      let i = 0;
+      const beatMs = 420;
+      function step() {
+        if (!musicPlaying) return;
+        const [n, b] = melody[i % melody.length];
+        playNote(notes[n], (b * beatMs) / 1000);
+        i++;
+        melodyTimer = setTimeout(step, b * beatMs);
+      }
+      step();
+    }
+
+    function stopMusic() {
+      musicPlaying = false;
+      clearTimeout(melodyTimer);
+      el("musicIcon").textContent = "🔇";
+      renderText();
+    }
+
+    el("musicBtn").addEventListener("click", () => {
+      musicPlaying ? stopMusic() : startMusic();
+    });
+
+    function openCard() {
+      el("envelopeWrap").classList.add("hidden");
+      el("card").classList.add("open");
+      if (!musicPlaying) startMusic();
+    }
+
+    el("openBtn").addEventListener("click", openCard);
+    el("openBtn").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") openCard();
+    });
+
+    // Snowfall
+    const canvas = el("snow");
+    const ctx = canvas.getContext("2d");
+    let w, h, flakes = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    for (let i = 0; i < 65; i++) {
+      flakes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.8 + 1,
+        s: Math.random() * 1.1 + 0.4,
+        d: Math.random() * 0.6 - 0.3
+      });
+    }
+
+    function snow() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255, 250, 235, 0.85)";
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.s;
+        f.x += f.d;
+        if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+        if (f.x > w) f.x = 0;
+        if (f.x < 0) f.x = w;
+      }
+      ctx.fill();
+      requestAnimationFrame(snow);
+    }
+    snow();
+  </script>
+</body>
+</html>
